@@ -1,5 +1,12 @@
 # Stanford Fields
 
+9.3.5
+--------------------------------------------------------------------------------
+_Release Date: 2026-12-09_
+
+- Fix phpcs and PHPStan findings and fail CI on them (#95)
+- Replace github actions tests with shared test runner (#94)
+
 9.3.4
 --------------------------------------------------------------------------------
 _Release Date: 2026-10-12_
