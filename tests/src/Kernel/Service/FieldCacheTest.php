@@ -123,6 +123,42 @@ class FieldCacheTest extends StanfordFieldKernelTestBase {
   }
 
   /**
+   * Date and time values are stored in UTC, whatever the site's timezone.
+   */
+  public function testDateTimeInvalidationUsesStorageTimezone() {
+    // Kernel tests run in Australia/Sydney, ahead of UTC, so comparing in the
+    // site's timezone would treat future values as passed and recent ones as
+    // not yet passed.
+    $this->assertNotEquals('UTC', date_default_timezone_get());
+
+    FieldStorageConfig::load('node.field_date')
+      ->setSetting('datetime_type', 'datetime')
+      ->save();
+    $storage_format = DateTimeItemInterface::DATETIME_STORAGE_FORMAT;
+
+    $past = Node::create([
+      'type' => 'page',
+      'title' => 'An hour ago',
+      'field_date' => gmdate($storage_format, time() - 60 * 60),
+    ]);
+    $past->save();
+    $future = Node::create([
+      'type' => 'page',
+      'title' => 'In an hour',
+      'field_date' => gmdate($storage_format, time() + 60 * 60),
+    ]);
+    $future->save();
+
+    \Drupal::state()
+      ->set('stanford_fields.dates_cleared', time() - 2 * 60 * 60);
+    $this->invalidatedTags = [];
+    \Drupal::service('stanford_fields.field_cache')
+      ->invalidateDateFieldsCache();
+    $this->assertContains('node:' . $past->id(), $this->invalidatedTags);
+    $this->assertNotContains('node:' . $future->id(), $this->invalidatedTags);
+  }
+
+  /**
    * Cache invalidation callback.
    */
   public function invalidateTagsCallback($tags) {
