@@ -1,5 +1,17 @@
 # Stanford Fields
 
+9.4.0
+--------------------------------------------------------------------------------
+_Release Date: 2026-12-10_
+
+- Fixed date field cache invalidation running hours late: date and time values are stored in UTC but were compared in the site's timezone
+- Skip base fields when invalidating date field caches instead of failing on missing field storage config
+- Removed the unused drupal/ds dependency
+- Require Drupal 11.2 or newer, as drupal/book 3.x does
+- Removed a misnamed update hook that never ran
+- Removed the CodeClimate config and updated CLAUDE.md for the current CI
+- Label pull requests major, minor or patch from the info.yml version change (#97)
+
 9.3.5
 --------------------------------------------------------------------------------
 _Release Date: 2026-12-09_

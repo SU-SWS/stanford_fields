@@ -20,8 +20,7 @@
         "drupal/graphql": "<5.0.0"
     },
     "require": {
-        "drupal/core": "^11.1 || ^12",
-        "drupal/ds": "^3.3"
+        "drupal/core": "^11.2 || ^12"
     },
     "require-dev": {
         "drupal/better_exposed_filters": "^7.0",

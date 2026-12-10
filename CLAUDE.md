@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Feature PRs are squash-merged into `9.x`, so the local feature branch and local `9.x` are usually stale. Run `git fetch origin` and branch from `origin/9.x`, not the current branch.
 - Name the branch `release-X.Y.Z`. Don't let it track `origin/9.x` (`git checkout -b` from a remote ref sets that upstream; remove it with `git branch --unset-upstream`).
 - The release commit only bumps `version:` in `stanford_fields.info.yml` (the only info.yml) and adds a CHANGELOG.md entry at the top, in the existing format: version, a line of 80 dashes, `_Release Date: YYYY-MM-DD_`, then bullets summarizing the PRs since the last version commit (`git log --oneline <last-version-commit>..origin/9.x`).
-- Open the PR against the development branch (`9.x`) with a semver label, usually `patch`.
+- Open the PR against the development branch (`9.x`). The Version label workflow (`.github/workflows/version-label.yml`, from stanford-caravan) labels it `major`, `minor` or `patch` from the `version:` change, and the release workflow tags from that label, so don't set it by hand.
 
 ## Commands
 
@@ -25,7 +25,7 @@ vendor/bin/phpunit -c <webroot>/core <module>/tests/src/Kernel
 vendor/bin/phpunit -c <webroot>/core --filter testMethodName <module>/tests/src/Kernel/Hook/StanfordFieldsHooksTest.php
 ```
 
-CI (`.github/workflows/tests.yml`) runs PHPUnit with coverage on PHP 8.3–8.5 through `sws-caravan`. Classes marked `@codeCoverageIgnore` (e.g. the BEF preact plugins) are not unit tested.
+CI (`.github/workflows/tests.yml`) runs PHPUnit with coverage on PHP 8.4 and 8.5, plus phpcs and PHPStan, through the stanford-caravan reusable workflow (`drupal-tests.yml`). Classes marked `@codeCoverageIgnore` (e.g. the BEF preact plugins) are not unit tested.
 
 Drush from the project root; on multisite installs pass the site URI: `vendor/bin/drush -l <site-uri> cr`.
 

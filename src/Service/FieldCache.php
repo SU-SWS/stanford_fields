@@ -86,8 +86,8 @@ class FieldCache implements FieldCacheInterface {
    * @param array $bundles
    *   Array of entity bundle names.
    *
-   * @return int[]
-   *   Keyed array of entity ids.
+   * @return string[]
+   *   Cache tags of the entities whose date recently passed.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
@@ -97,17 +97,29 @@ class FieldCache implements FieldCacheInterface {
     $bundle_key = $this->entityTypeManager->getDefinition($entity_type)
       ->getKey('bundle');
 
-    $field_storage = $this->entityTypeManager->getStorage('field_storage_config');
+    // The field map includes base fields, which have no field storage config.
+    $field_definition = $this->fieldManager->getFieldStorageDefinitions($entity_type)[$field_name] ?? NULL;
+    if (!$field_definition) {
+      return [];
+    }
+
     $now = new DrupalDateTime();
     $last_ran = DrupalDateTime::createFromTimestamp($this->state->get('stanford_fields.dates_cleared', 0));
 
-    /** @var \Drupal\field\FieldStorageConfigInterface $field_definition */
-    $field_definition = $field_storage->load("$entity_type.$field_name");
-    $field_date_format = $field_definition->getSetting('datetime_type') == 'date' ? DateTimeItemInterface::DATE_STORAGE_FORMAT : DateTimeItemInterface::DATETIME_STORAGE_FORMAT;
-
-    // Smartdate fields are formatted differently.
     if ($field_definition->getType() == 'smartdate') {
+      // Smartdate fields store timestamps.
       $field_date_format = 'U';
+    }
+    elseif ($field_definition->getSetting('datetime_type') == 'date') {
+      // Date only fields store the date in the site's timezone.
+      $field_date_format = DateTimeItemInterface::DATE_STORAGE_FORMAT;
+    }
+    else {
+      // Date and time fields store the value in UTC, so compare in UTC.
+      $field_date_format = DateTimeItemInterface::DATETIME_STORAGE_FORMAT;
+      $storage_timezone = new \DateTimeZone(DateTimeItemInterface::STORAGE_TIMEZONE);
+      $now->setTimezone($storage_timezone);
+      $last_ran->setTimezone($storage_timezone);
     }
 
     // Query all entities for the given date field that is between the last ran

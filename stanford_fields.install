@@ -13,13 +13,6 @@ function stanford_fields_uninstall() {
 }
 
 /**
- * Clear Localist field widget cache data.
- */
-function stanford_field_update_8001() {
-  \Drupal::cache()->delete('localist_api:https://events.stanford.edu');
-}
-
-/**
  * Clear localist url fields that have no filters.
  */
 function stanford_fields_update_8002() {
