@@ -9,6 +9,7 @@ use Drupal\Core\Url;
 use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\stanford_fields\Kernel\StanfordFieldKernelTestBase;
+use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -172,10 +173,10 @@ class StanfordFieldBookManagerTest extends StanfordFieldKernelTestBase {
       ->access($account);
     $this->assertFalse($access);
 
-    user_role_grant_permissions(RoleInterface::AUTHENTICATED_ID, [
-      'administer book outlines',
-      'edit any page content',
-    ]);
+    Role::load(RoleInterface::AUTHENTICATED_ID)
+      ->grantPermission('administer book outlines')
+      ->grantPermission('edit any page content')
+      ->save();
     // Clear the node access static cache from the previous access checks.
     \Drupal::entityTypeManager()->getAccessControlHandler('node')->resetCache();
     $access = Url::fromRoute('entity.node.book_outline_form', ['node' => $this->book->id()])

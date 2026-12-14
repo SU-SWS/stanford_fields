@@ -9,6 +9,7 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\field_ui\Form\FieldStorageAddForm;
 use Drupal\node\Entity\Node;
 use Drupal\Tests\stanford_fields\Kernel\StanfordFieldKernelTestBase;
+use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\Group;
@@ -90,8 +91,12 @@ class StanfordFieldsHooksTest extends StanfordFieldKernelTestBase {
   public function testWidgetThirdPartySettings(string $field_type) {
     $this->container->get('module_installer')->install(['fontawesome']);
 
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['access fontawesome additional settings']);
-    user_role_grant_permissions(RoleInterface::AUTHENTICATED_ID, ['access fontawesome additional settings']);
+    Role::load(RoleInterface::ANONYMOUS_ID)
+      ->grantPermission('access fontawesome additional settings')
+      ->save();
+    Role::load(RoleInterface::AUTHENTICATED_ID)
+      ->grantPermission('access fontawesome additional settings')
+      ->save();
 
     FieldStorageConfig::create([
       'entity_type' => 'node',
