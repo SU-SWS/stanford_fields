@@ -49,8 +49,12 @@ abstract class StanfordFieldKernelTestBase extends KernelTestBase {
     NodeType::create(['type' => 'page'])->save();
     Role::create(['id' => RoleInterface::ANONYMOUS_ID])->save();
     Role::create(['id' => RoleInterface::AUTHENTICATED_ID])->save();
-    user_role_grant_permissions(RoleInterface::ANONYMOUS_ID, ['access content']);
-    user_role_grant_permissions(RoleInterface::AUTHENTICATED_ID, ['access content']);
+    Role::load(RoleInterface::ANONYMOUS_ID)
+      ->grantPermission('access content')
+      ->save();
+    Role::load(RoleInterface::AUTHENTICATED_ID)
+      ->grantPermission('access content')
+      ->save();
   }
 
 }
